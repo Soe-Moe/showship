@@ -79,6 +79,15 @@ const STYLES = {
     card: { radius: 0, shadow: null, border: "CFD7DD" },
     pillRadius: 0, pillChar: 0.095, header: "summit", bookend: "summit", footer: false, layouts: "summit",
   },
+  grove: {
+    label: "Grove: forest-green bookends on soft paper, one mint-green accent, rounded cards, clean geometric headings",
+    // DARK = forest green (bookends, key-update strip), LIME = leaf green (fills, figures), ON_DARK = mint for text on forest, AMBER = risk only
+    palette: { DARK: "12261C", LIME: "1E7B4B", LIGHT_LIME: "D3EBDC", AMBER: "C4452B", CARD: "FCFDFB", BODY: "46564D", TRACK: "E3EAE5", GRID: "DCE4DE", BG: "F5F8F4", GRAY: "66756C", ON_ACCENT: "FFFFFF", ON_WARN: "FFFFFF", ON_DARK: "6FD39C" },
+    inks: { done: "1E7B4B", progress: "55772F", blocked: "B23A22", next: "66756C" },
+    fonts: { head: "Poppins", body: "Arial" },
+    card: { radius: 0.2, shadow: null, border: "DCE4DE" },
+    pillRadius: 0.15, pillChar: 0.095, header: "grove", bookend: "grove", footer: false, layouts: "grove",
+  },
   modern: {
     label: "Modern — dark bookends, lime accent, serif headings",
     palette: { DARK: "141412", LIME: "A8CC3A", LIGHT_LIME: "D6E6A0", AMBER: "E0A33A", CARD: "F6F7F1", BODY: "58584F", TRACK: "E6E8DF", GRID: "E3E5DC", BG: "FFFFFF", ON_ACCENT: "141412", ON_WARN: "141412" },
@@ -195,6 +204,10 @@ function header(s, eyebrow, title, size) {
     s.addShape("rect", { x: 0, y: 1.55, w: 13.333, h: 0.06, fill: { color: C.LIME }, line: { type: "none" } });
     s.addText(eb, { x: 0.7, y: 0.36, w: 11.9, h: 0.32, fontFace: F.B, fontSize: 12, bold: true, color: C.LIGHT_LIME, margin: 0 });
     s.addText(t, { x: 0.7, y: 0.68, w: 11.9, h: 0.7, fontFace: F.H, fontSize: Math.min(size || 28, 28), bold: true, color: "FFFFFF", margin: 0, fit: "shrink" });
+    return;
+  }
+  if (STYLE.header === "grove") {
+    groveFrame(s, eb, t, Math.min(size || 28, 28));
     return;
   }
   if (STYLE.header === "summit") {
@@ -669,7 +682,7 @@ T.activity = async (pres, d) => {
     kpis.forEach((k, i) => {
       const y = top + i * (kh + kg);
       s.addShape(STYLE.card.radius ? "roundRect" : "rect", { x: kx, y, w: kw, h: kh, rectRadius: STYLE.card.radius, fill: { color: i === 0 ? C.DARK : C.WHITE }, line: i === 0 ? { type: "none" } : { color: C.TRACK, width: 1 } });
-      s.addText(String(k.value), { x: kx + 0.25, y: y + 0.12, w: kw - 0.5, h: kh * 0.55, fontFace: F.H, fontSize: kpis.length > 3 ? 26 : 32, bold: true, color: i === 0 ? C.ON_DARK : C.DARK, valign: "bottom", margin: 0 });
+      s.addText(String(k.value), { x: kx + 0.25, y: y + 0.1, w: kw - 0.5, h: kh * 0.48, fontFace: F.H, fontSize: kpis.length > 3 ? 26 : 32, bold: true, color: i === 0 ? C.ON_DARK : C.DARK, valign: "bottom", margin: 0 });
       s.addText(k.label, { x: kx + 0.25, y: y + kh * 0.6, w: kw - 0.5, h: kh * 0.35, fontFace: F.B, fontSize: 12, bold: true, color: i === 0 ? "D8D8D2" : C.BODY, valign: "top", margin: 0 });
     });
   }
@@ -775,7 +788,7 @@ T.tracker = async (pres, d) => {
       s.addText(it.text, { x: ix + 0.24, y, w: iw - 0.24, h: ih, fontFace: F.B, fontSize: 11, color: C.DARK, valign: "top", margin: 0, lineSpacingMultiple: 1.05, fit: "shrink" });
     });
   });
-  if (d.footnote) s.addText(d.footnote, { x: 0.7, y: STYLE.header === "summit" ? 6.82 : 6.9, w: 11.93, h: STYLE.header === "summit" ? 0.26 : 0.3, fontFace: F.B, fontSize: 11, italic: true, color: C.GRAY, margin: 0 });
+  if (d.footnote) s.addText(d.footnote, { x: 0.7, y: ["summit", "grove"].includes(STYLE.header) ? 6.74 : 6.9, w: 11.93, h: ["summit", "grove"].includes(STYLE.header) ? 0.26 : 0.3, fontFace: F.B, fontSize: 11, italic: true, color: C.GRAY, margin: 0 });
 };
 
 // ---------- Classic (editorial) layouts ----------
@@ -2726,6 +2739,89 @@ TSU.table = async (pres, d) => {
   });
 };
 
+// ---------- Grove layouts (forest-green brief on soft paper) ----------
+// Direction: a progress update that reads like a product walkthrough. Forest green bookends, soft paper content slides,
+// one leaf-green accent for eyebrows and figures, rounded white cards with a hairline border and no shadow, brick red for
+// risk only. Poppins for headings and figures, Arial for body. The eyebrow is a small tracked label above a bold title, and
+// the footer carries the source line and the page number. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+// Slide types without a Grove layout use the shared card layouts (T), which pick up the rounded cards.
+const TG = {};
+const GR_SOFT = "A9C4B3"; // secondary text on forest green (7.6:1)
+
+function groveFrame(s, eyebrow, title, size) {
+  s.addText(String(eyebrow || "").toUpperCase(), { x: 0.7, y: 0.5, w: 11.9, h: 0.3, fontFace: F.B, fontSize: 12, bold: true, charSpacing: 1.5, color: ink(C.LIME), margin: 0, valign: "middle" });
+  s.addText(title || "", { x: 0.7, y: 0.84, w: 11.93, h: 0.74, fontFace: F.H, fontSize: size || 28, bold: true, color: C.DARK, margin: 0, valign: "middle", fit: "shrink" });
+  s.addText(FOOTER_TEXT, { x: 0.7, y: 7.06, w: 7.5, h: 0.28, fontFace: F.B, fontSize: 11, color: C.GRAY, margin: 0, valign: "middle" });
+  s.addText(String(SLIDE_NO), { x: 11.63, y: 7.06, w: 1.0, h: 0.28, fontFace: F.B, fontSize: 11, bold: true, color: C.GRAY, align: "right", margin: 0, valign: "middle" });
+  if (STYLE.signature !== false) {
+    s.addImage({ path: path.join(CACHE, "paper_mark.png"), x: 9.0, y: 7.09, w: 0.22, h: 0.22 });
+    s.addText([{ text: "Shipped with ", options: { color: C.GRAY } }, { text: "Showship", options: { color: C.DARK, bold: true } }],
+      { x: 9.28, y: 7.06, w: 1.8, h: 0.28, fontFace: F.H, fontSize: 11, margin: 0, valign: "middle" });
+  }
+}
+async function groveSlide(pres, eyebrow, title, size) {
+  const s = newSlide(pres);
+  groveFrame(s, eyebrow, title, size);
+  return s;
+}
+
+// cover and closing: forest-green slide, tracked mint eyebrow, large title on the left. On the right two offset rounded
+// panels with a mint bar and a few rows echo the app screens a progress report usually shows.
+async function groveBookend(pres, r, kind) {
+  const s = pres.addSlide();
+  s.background = { color: C.DARK };
+  const panel = (x, y, w, h, fill, line) => s.addShape("roundRect", { x, y, w, h, rectRadius: 0.32, fill: { color: fill }, line: line ? { color: line, width: 1 } : { type: "none" } });
+  const px = 9.55, rowFill = tint(C.DARK, 0.1);
+  panel(px, 1.1, 2.7, 5.3, tint(C.DARK, 0.05), tint(C.DARK, 0.2));
+  panel(px + 0.18, 1.28, 2.34, 0.62, C.ON_DARK);
+  for (let i = 0; i < 5; i++) {
+    s.addShape("roundRect", { x: px + 0.18, y: 2.1 + i * 0.82, w: 2.34, h: 0.66, rectRadius: 0.14, fill: { color: rowFill }, line: { type: "none" } });
+    s.addShape("roundRect", { x: px + 0.34, y: 2.28 + i * 0.82, w: 0.3, h: 0.3, rectRadius: 0.08, fill: { color: i === 0 ? C.ON_DARK : tint(C.DARK, 0.28) }, line: { type: "none" } });
+    s.addShape("roundRect", { x: px + 0.8, y: 2.3 + i * 0.82, w: 1.3 - (i % 3) * 0.2, h: 0.12, rectRadius: 0.06, fill: { color: tint(C.DARK, 0.4) }, line: { type: "none" } });
+    s.addShape("roundRect", { x: px + 0.8, y: 2.5 + i * 0.82, w: 0.8, h: 0.08, rectRadius: 0.04, fill: { color: tint(C.DARK, 0.22) }, line: { type: "none" } });
+  }
+  if (LOGO) { let lw = 0.6, lh = lw * LOGO.aspect; if (lh > 0.6) { lh = 0.6; lw = lh / LOGO.aspect; } s.addImage({ path: LOGO.path, x: 0.7, y: 0.62, w: lw, h: lh }); }
+  s.addText(r.company, { x: LOGO ? 1.5 : 0.7, y: 0.62, w: 6, h: 0.6, fontFace: F.B, fontSize: 13, bold: true, color: "FFFFFF", valign: "middle", margin: 0 });
+  if (kind === "title") {
+    s.addText(String(r.eyebrow).toUpperCase(), { x: 0.7, y: 2.2, w: 8, h: 0.4, fontFace: F.B, fontSize: 15, bold: true, charSpacing: 1.5, color: C.ON_DARK, margin: 0 });
+    s.addText(r.title, { x: 0.7, y: 2.7, w: 8, h: 2.5, fontFace: F.H, fontSize: 44, bold: true, color: "FFFFFF", lineSpacingMultiple: 1.0, margin: 0, valign: "top", fit: "shrink" });
+  } else {
+    s.addText("Thank you", { x: 0.7, y: 2.4, w: 8, h: 1.2, fontFace: F.H, fontSize: 56, bold: true, color: "FFFFFF", margin: 0 });
+    s.addText("Questions and discussion", { x: 0.7, y: 3.7, w: 8, h: 0.6, fontFace: F.H, fontSize: 22, color: C.ON_DARK, margin: 0 });
+  }
+  const presenter = kind === "title" ? r.presenter : (r.closingPresenter || r.presenter);
+  [["Presenter", presenter, 0.7], ["Date", r.date, 4.7]].forEach(([k, v, x]) => {
+    s.addText(k, { x, y: 5.9, w: 3.6, h: 0.28, fontFace: F.B, fontSize: 11, color: GR_SOFT, margin: 0 });
+    s.addText(v || "", { x, y: 6.18, w: 3.8, h: 0.4, fontFace: F.H, fontSize: 15, bold: true, color: "FFFFFF", margin: 0 });
+  });
+  if (STYLE.signature !== false && kind === "title") {
+    s.addText([{ text: "Shipped with ", options: { color: GR_SOFT } }, { text: "Showship", options: { color: "FFFFFF", bold: true } }],
+      { x: 0.7, y: 6.95, w: 3, h: 0.3, fontFace: F.H, fontSize: 11, margin: 0, valign: "middle" });
+  }
+}
+
+// dashboard: one rounded card per project with a leaf-green figure; the key update sits on a forest-green strip
+TG.dashboard = async (pres, d) => {
+  const s = await groveSlide(pres, d.eyebrow || "Executive summary", d.title || "At a glance", 30);
+  const n = d.cards.length, gap = 0.3, cw = (11.93 - (n - 1) * gap) / n, cy = 1.95, ch = d.keyUpdate ? 3.85 : 4.6, iw = cw - 0.6;
+  const fs = Math.max(30, Math.min(54, ...d.cards.map((c) => iw * 72 / (Math.max(String(c.metric).length, 1) * 0.62))));
+  d.cards.forEach((c, i) => {
+    const x = 0.7 + i * (cw + gap), ix = x + 0.3;
+    card(s, x, cy, cw, ch);
+    s.addText(String(c.label || "").toUpperCase(), { x: ix, y: cy + 0.3, w: iw, h: 0.3, fontFace: F.B, fontSize: 11, bold: true, charSpacing: 1, color: C.BODY, margin: 0, valign: "middle" });
+    s.addText(String(c.metric), { x: ix, y: cy + 0.65, w: iw, h: 0.95, fontFace: F.H, fontSize: fs, bold: true, color: ink(C.LIME, C.CARD), margin: 0, valign: "middle" });
+    pill(s, c.status || st(c.state).label, ix, cy + 1.72, c.state);
+    s.addText(c.headline, { x: ix, y: cy + 2.2, w: iw, h: 0.6, fontFace: F.H, fontSize: 15, bold: true, color: C.DARK, margin: 0, valign: "top" });
+    s.addText(c.desc || "", { x: ix, y: cy + 2.82, w: iw, h: ch - 2.95, fontFace: F.B, fontSize: 12, color: C.BODY, margin: 0, valign: "top", lineSpacingMultiple: 1.15 });
+  });
+  if (d.keyUpdate) {
+    const y = cy + ch + 0.2;
+    s.addShape("roundRect", { x: 0.7, y, w: 11.93, h: 0.72, rectRadius: 0.2, fill: { color: C.DARK }, line: { type: "none" } });
+    s.addText("Key update", { x: 1.05, y, w: 1.6, h: 0.72, fontFace: F.B, fontSize: 12, bold: true, color: C.ON_DARK, margin: 0, valign: "middle" });
+    s.addText(d.keyUpdate, { x: 2.7, y, w: 9.65, h: 0.72, fontFace: F.B, fontSize: 13, color: "FFFFFF", margin: 0, valign: "middle" });
+  }
+};
+
 // ---------- Images (screenshots and photos the user provides) ----------
 // Every image named in report.json (rows.image, gallery.images, task_detail tasks[].image) is checked and normalised before
 // any template sees it: the file must exist, phone photos are rotated upright, the format becomes PNG or JPEG (PowerPoint
@@ -2818,18 +2914,18 @@ async function normalizeImages(r) {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE";
   if (r.signature !== undefined) STYLE.signature = r.signature; else if (cfg.signature !== undefined) STYLE.signature = cfg.signature;
-  if (STYLE.bookend === "signature") await sigBookend(pres, r, "title"); else if (STYLE.bookend === "paper") await paperBookend(pres, r, "title"); else if (STYLE.bookend === "ember") await emberBookend(pres, r, "title"); else if (STYLE.bookend === "summit") await summitBookend(pres, r, "title"); else bookend(pres, r, "title");
+  if (STYLE.bookend === "signature") await sigBookend(pres, r, "title"); else if (STYLE.bookend === "paper") await paperBookend(pres, r, "title"); else if (STYLE.bookend === "ember") await emberBookend(pres, r, "title"); else if (STYLE.bookend === "summit") await summitBookend(pres, r, "title"); else if (STYLE.bookend === "grove") await groveBookend(pres, r, "title"); else bookend(pres, r, "title");
   SLIDE_NO = 1;
   SLIDE_TOTAL = r.slides.length + 2;
-  if (STYLE.layouts === "summit") await paperArt("mark");
+  if (STYLE.layouts === "summit" || STYLE.layouts === "grove") await paperArt("mark");
   FOOTER_TEXT = [r.company, r.date].filter(Boolean).join("  ·  ");
   for (let i = 0; i < r.slides.length; i++) {
     const sl = r.slides[i];
     if (!T[sl.type]) throw new Error(`Unknown slide type "${sl.type}" (slide ${i + 2})`);
-    const tpl = (STYLE.layouts === "editorial" && TE[sl.type]) || (STYLE.layouts === "signature" && TS[sl.type]) || (STYLE.layouts === "paper" && TP[sl.type]) || (STYLE.layouts === "ember" && TEM[sl.type]) || (STYLE.layouts === "summit" && TSU[sl.type]) || T[sl.type];
+    const tpl = (STYLE.layouts === "editorial" && TE[sl.type]) || (STYLE.layouts === "signature" && TS[sl.type]) || (STYLE.layouts === "paper" && TP[sl.type]) || (STYLE.layouts === "ember" && TEM[sl.type]) || (STYLE.layouts === "summit" && TSU[sl.type]) || (STYLE.layouts === "grove" && TG[sl.type]) || T[sl.type];
     await tpl(pres, sl, i);
   }
-  if (STYLE.bookend === "signature") await sigBookend(pres, r, "closing"); else if (STYLE.bookend === "paper") await paperBookend(pres, r, "closing"); else if (STYLE.bookend === "ember") await emberBookend(pres, r, "closing"); else if (STYLE.bookend === "summit") await summitBookend(pres, r, "closing"); else bookend(pres, r, "closing");
+  if (STYLE.bookend === "signature") await sigBookend(pres, r, "closing"); else if (STYLE.bookend === "paper") await paperBookend(pres, r, "closing"); else if (STYLE.bookend === "ember") await emberBookend(pres, r, "closing"); else if (STYLE.bookend === "summit") await summitBookend(pres, r, "closing"); else if (STYLE.bookend === "grove") await groveBookend(pres, r, "closing"); else bookend(pres, r, "closing");
   await pres.writeFile({ fileName: outPath });
   fs.rmSync(outPath.replace(/\.pptx$/i, "-qa"), { recursive: true, force: true }); // a rebuilt deck has not been checked yet: drop the old check images
   console.log(`Wrote ${outFile} (${r.slides.length + 2} slides)`);

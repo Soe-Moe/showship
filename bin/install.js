@@ -110,6 +110,7 @@ const STYLES = [
   { id: "paper",     label: "Paper",     hint: "printed annual report · paper and ink · one colour per project" },
   { id: "ember",     label: "Ember",     hint: "dark graphite slides · amber accent · flat panels · big serif figures" },
   { id: "summit",    label: "Summit",    hint: "executive brief for the CEO · ink and teal · figures first · decisions before risks" },
+  { id: "grove",     label: "Grove",     hint: "forest green and mint · soft paper · rounded cards · product walkthrough feel" },
 ];
 
 const args = process.argv.slice(2);
