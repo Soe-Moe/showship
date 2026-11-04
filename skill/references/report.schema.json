@@ -182,6 +182,10 @@
               "color": {
                 "$ref": "#/$defs/hex",
                 "description": "Pins this project's colour (Showship and Paper styles)."
+              },
+              "icon": {
+                "$ref": "#/$defs/icon",
+                "description": "Optional icon beside the label (Grove style only)."
               }
             },
             "additionalProperties": false,
@@ -262,6 +266,10 @@
                 "type": "string",
                 "description": "What happened.",
                 "maxLength": 90
+              },
+              "icon": {
+                "$ref": "#/$defs/icon",
+                "description": "Optional icon shown in the step's circle (Grove style only)."
               }
             },
             "additionalProperties": false,

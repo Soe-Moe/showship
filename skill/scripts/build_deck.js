@@ -2805,20 +2805,86 @@ TG.dashboard = async (pres, d) => {
   const s = await groveSlide(pres, d.eyebrow || "Executive summary", d.title || "At a glance", 30);
   const n = d.cards.length, gap = 0.3, cw = (11.93 - (n - 1) * gap) / n, cy = 1.95, ch = d.keyUpdate ? 3.85 : 4.6, iw = cw - 0.6;
   const fs = Math.max(30, Math.min(54, ...d.cards.map((c) => iw * 72 / (Math.max(String(c.metric).length, 1) * 0.62))));
-  d.cards.forEach((c, i) => {
-    const x = 0.7 + i * (cw + gap), ix = x + 0.3;
+  for (let i = 0; i < d.cards.length; i++) {
+    const c = d.cards[i], x = 0.7 + i * (cw + gap), ix = x + 0.3;
     card(s, x, cy, cw, ch);
-    s.addText(String(c.label || "").toUpperCase(), { x: ix, y: cy + 0.3, w: iw, h: 0.3, fontFace: F.B, fontSize: 11, bold: true, charSpacing: 1, color: C.BODY, margin: 0, valign: "middle" });
+    if (c.icon) {
+      s.addShape("roundRect", { x: x + cw - 0.3 - 0.5, y: cy + 0.24, w: 0.5, h: 0.5, rectRadius: 0.14, fill: { color: C.LIGHT_LIME }, line: { type: "none" } });
+      s.addImage({ path: await iconC(c.icon, ink(C.LIME, C.LIGHT_LIME)), x: x + cw - 0.3 - 0.5 + 0.12, y: cy + 0.36, w: 0.26, h: 0.26 });
+    }
+    s.addText(String(c.label || "").toUpperCase(), { x: ix, y: c.icon ? cy + 0.24 : cy + 0.3, w: c.icon ? iw - 0.65 : iw, h: c.icon ? 0.5 : 0.3, fontFace: F.B, fontSize: 11, bold: true, charSpacing: 1, color: C.BODY, margin: 0, valign: "middle" });
     s.addText(String(c.metric), { x: ix, y: cy + 0.65, w: iw, h: 0.95, fontFace: F.H, fontSize: fs, bold: true, color: ink(C.LIME, C.CARD), margin: 0, valign: "middle" });
     pill(s, c.status || st(c.state).label, ix, cy + 1.72, c.state);
     s.addText(c.headline, { x: ix, y: cy + 2.2, w: iw, h: 0.6, fontFace: F.H, fontSize: 15, bold: true, color: C.DARK, margin: 0, valign: "top" });
     s.addText(c.desc || "", { x: ix, y: cy + 2.82, w: iw, h: ch - 2.95, fontFace: F.B, fontSize: 12, color: C.BODY, margin: 0, valign: "top", lineSpacingMultiple: 1.15 });
-  });
+  }
   if (d.keyUpdate) {
     const y = cy + ch + 0.2;
     s.addShape("roundRect", { x: 0.7, y, w: 11.93, h: 0.72, rectRadius: 0.2, fill: { color: C.DARK }, line: { type: "none" } });
     s.addText("Key update", { x: 1.05, y, w: 1.6, h: 0.72, fontFace: F.B, fontSize: 12, bold: true, color: C.ON_DARK, margin: 0, valign: "middle" });
     s.addText(d.keyUpdate, { x: 2.7, y, w: 9.65, h: 0.72, fontFace: F.B, fontSize: 13, color: "FFFFFF", margin: 0, valign: "middle" });
+  }
+};
+
+// timeline: a step with an icon shows it in its circle instead of the tick or number; the state still shows in the fill
+TG.timeline = async (pres, d) => {
+  const s = await groveSlide(pres, d.eyebrow, d.title);
+  if (d.badge) pill(s, d.badge.text, 0.7, 1.8, d.badge.state || "done");
+  const steps = d.steps, lineY = 3.3, tw = Math.min(2.9, 11.93 / steps.length - 0.15);
+  const x0 = 0.7 + tw / 2, x1 = 12.633 - tw / 2, sw = (x1 - x0) / (steps.length - 1);
+  s.addShape("line", { x: x0, y: lineY, w: x1 - x0, h: 0, line: { color: C.LIME, width: 3 } });
+  for (let i = 0; i < steps.length; i++) {
+    const p = steps[i], cx = x0 + i * sw, r = i === steps.length - 1 ? 0.36 : 0.28;
+    const filled = p.state === "done" || p.state === "progress";
+    const ring = p.state === "blocked" ? C.AMBER : C.GRAY;
+    s.addShape("ellipse", { x: cx - r, y: lineY - r, w: 2 * r, h: 2 * r, fill: { color: filled ? st(p.state).fill : C.CARD }, line: filled ? { type: "none" } : { color: ring, width: 3 } });
+    if (p.icon) {
+      const on = p.state === "done" ? C.ON_ACCENT : p.state === "blocked" ? ink(C.AMBER, C.CARD) : C.DARK;
+      s.addImage({ path: await iconC(p.icon, on), x: cx - 0.17, y: lineY - 0.17, w: 0.34, h: 0.34 });
+    } else {
+      const glyph = p.state === "done" ? "✓" : p.state === "blocked" ? "!" : p.state === "progress" ? "•" : String(i + 1);
+      s.addText(glyph, { x: cx - r, y: lineY - r, w: 2 * r, h: 2 * r, fontFace: F.B, fontSize: 18, bold: true, color: p.state === "blocked" ? ink(C.AMBER, C.CARD) : (p.state === "done" ? C.ON_ACCENT : C.DARK), align: "center", valign: "middle", margin: 0 });
+    }
+    s.addText((p.tag || ""), { x: cx - tw / 2, y: lineY + 0.6, w: tw, h: 0.28, fontFace: F.B, fontSize: 11, bold: true, color: p.state === "blocked" ? ink(C.AMBER) : C.BODY, align: "center", margin: 0 });
+    s.addText(p.title, { x: cx - tw / 2, y: lineY + 0.9, w: tw, h: 0.4, fontFace: F.H, fontSize: 15, bold: true, color: C.DARK, align: "center", margin: 0 });
+    s.addText(p.desc || "", { x: cx - tw / 2 + 0.1, y: lineY + 1.32, w: tw - 0.2, h: 0.9, fontFace: F.B, fontSize: 12, color: C.BODY, align: "center", valign: "top", margin: 0, lineSpacingMultiple: 1.2 });
+  }
+  if (d.impact) {
+    card(s, 0.7, 6.0, 11.93, 0.85);
+    s.addText([{ text: "Business impact:  ", options: { bold: true, color: C.DARK } }, { text: d.impact, options: { color: C.BODY } }],
+      { x: 1.0, y: 6.0, w: 11.4, h: 0.85, fontFace: F.B, fontSize: 13.5, valign: "middle", margin: 0 });
+  }
+};
+
+// attention: the same two-column layout as the shared one, with a warning icon for risks and a question icon for decisions
+TG.attention = async (pres, d) => {
+  const s = await groveSlide(pres, d.eyebrow || "Needs attention", d.title || "Blockers and decisions needed");
+  const top = 1.95, gap = 0.4, cw = (11.93 - gap) / 2, ig = 0.15;
+  const maxN = Math.max((d.blockers || []).length, (d.decisions || []).length, 1);
+  const ih = Math.min(1.35, (4.85 - 1.0 - (maxN - 1) * ig) / maxN);
+  const h = Math.max(2.6, 0.8 + maxN * ih + (maxN - 1) * ig + 0.3);
+  const cols = [
+    { x: 0.7, head: d.blockersTitle || "Blockers and risks", items: d.blockers || [], accent: C.AMBER, icon: "TriangleAlert", empty: d.noBlockers || "No open blockers this week." },
+    { x: 0.7 + cw + gap, head: d.decisionsTitle || "Decisions needed", items: d.decisions || [], accent: C.LIME, icon: "MessageCircleQuestion", empty: "No decisions needed this week." },
+  ];
+  for (let ci = 0; ci < cols.length; ci++) {
+    const col = cols[ci];
+    card(s, col.x, top, cw, h);
+    s.addText(col.head.toUpperCase(), { x: col.x + 0.3, y: top + 0.26, w: cw - 0.6, h: 0.32, fontFace: F.B, fontSize: 12, bold: true, charSpacing: 1, color: ink(col.accent, C.CARD), margin: 0 });
+    if (!col.items.length) {
+      s.addText(col.empty, { x: col.x + 0.3, y: top + 0.8, w: cw - 0.6, h: 0.5, fontFace: F.B, fontSize: 14, italic: true, color: C.BODY, margin: 0 });
+      continue;
+    }
+    const itTop = top + 0.8, white = await iconC(col.icon, "FFFFFF");
+    col.items.forEach((it, i) => {
+      const y = itTop + i * (ih + ig);
+      s.addShape("ellipse", { x: col.x + 0.3, y: y + 0.02, w: 0.4, h: 0.4, fill: { color: ci === 0 ? C.AMBER : C.LIME }, line: { type: "none" } });
+      s.addImage({ path: white, x: col.x + 0.3 + 0.09, y: y + 0.02 + 0.09, w: 0.22, h: 0.22 });
+      const runs = [{ text: it.title, options: { bold: true, color: C.DARK, fontSize: 13.5, breakLine: true } }];
+      if (it.text) runs.push({ text: it.text, options: { color: C.BODY, fontSize: 12, breakLine: !!it.meta } });
+      if (it.meta) runs.push({ text: it.meta, options: { color: C.GRAY, fontSize: 11, italic: true } });
+      s.addText(runs, { x: col.x + 0.85, y, w: cw - 1.15, h: ih, fontFace: F.B, valign: "top", margin: 0, lineSpacingMultiple: 1.15, paraSpaceAfter: 3, fit: "shrink" });
+    });
   }
 };
 

@@ -16,7 +16,8 @@
           "state": "done",
           "status": "COMPLETED",
           "headline": "Developer Account Verified",
-          "desc": "Apple approved our company account; the app is now in TestFlight."
+          "desc": "Apple approved our company account; the app is now in TestFlight.",
+          "icon": "Smartphone"
         },
         {
           "label": "ClinicBook · Patient & Clinic",
@@ -24,7 +25,8 @@
           "state": "progress",
           "status": "ON TRACK",
           "headline": "4 of 8 Phases Complete",
-          "desc": "Patient app and clinic dashboard are being built in parallel."
+          "desc": "Patient app and clinic dashboard are being built in parallel.",
+          "icon": "HeartPulse"
         },
         {
           "label": "PulseBoard Analytics",
@@ -32,7 +34,8 @@
           "state": "progress",
           "status": "ON TRACK",
           "headline": "Workstreams Complete",
-          "desc": "Data transfer to the new system finished; usage tracking is being rolled out."
+          "desc": "Data transfer to the new system finished; usage tracking is being rolled out.",
+          "icon": "ChartColumn"
         }
       ],
       "keyUpdate": "One decision is needed this week: can patients turn off SMS reminders and keep email only? (see Decisions Needed)"
@@ -50,25 +53,29 @@
           "tag": "Last week",
           "title": "Blocked",
           "state": "blocked",
-          "desc": "Waiting for the company's D-U-N-S business number."
+          "desc": "Waiting for the company's D-U-N-S business number.",
+          "icon": "Lock"
         },
         {
           "tag": "This week",
           "title": "Number Received",
           "state": "done",
-          "desc": "Operations provided the D-U-N-S number."
+          "desc": "Operations provided the D-U-N-S number.",
+          "icon": "Hash"
         },
         {
           "tag": "This week",
           "title": "Account Verified",
           "state": "done",
-          "desc": "Apple verified the company developer account."
+          "desc": "Apple verified the company developer account.",
+          "icon": "BadgeCheck"
         },
         {
           "tag": "This week",
           "title": "In TestFlight",
           "state": "done",
-          "desc": "First build available to internal testers."
+          "desc": "First build available to internal testers.",
+          "icon": "Rocket"
         }
       ],
       "impact": "The app is published under the company's own verified account, ready for beta testers."
