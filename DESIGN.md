@@ -1,6 +1,6 @@
 # DESIGN.md: the `paper` deck style
 
-Direction chosen by the product owner (Skylar). This file is the brief for the `paper` deck style (`"style": "paper"`).
+Direction chosen by the product owner (Skyler). This file is the brief for the `paper` deck style (`"style": "paper"`).
 
 ## Identity
 
